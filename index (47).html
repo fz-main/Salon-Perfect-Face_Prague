@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en" style="overflow-x:hidden; scroll-behavior:smooth;">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Salon Perfect Face — Vinohrady, Prague</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Haas+Grot+Text+R+55:wght@400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #c9a96e;
+    --rose: #f2d0d0;
+    --pearl: #fff5ee;
+    --ink: #0a0806;
+    --muted: #8a7a6e;
+    --glass: rgba(10,8,6,0.55);
+    --neon-pink: #ff80ab;
+    --neon-cyan: #80deea;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: hidden; background: var(--ink); color: var(--pearl); font-family: 'Cormorant Garamond', serif; }
+  body { min-height: 100vh; }
+
+  /* PRELOADER */
+  #preloader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #000;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1.5rem;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+  }
+  #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .preloader-logo {
+    font-family: 'Syncopate', sans-serif;
+    font-size: clamp(1.1rem, 3vw, 2rem);
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    animation: fadeUp 1.2s ease forwards;
+  }
+  .preloader-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    animation: fadeUp 1.2s 0.3s ease forwards;
+    opacity: 0;
+  }
+  .preloader-bar {
+    width: 180px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: barExpand 2s ease forwards;
+  }
+  @keyframes barExpand { from { width: 0; opacity: 0; } to { width: 180px; opacity: 1; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* FIXED CANVAS */
+  #canvas-container {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* NAVBAR */
+  #navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(18px) saturate(1.4);
+    background: rgba(10,8,6,0.48);
+    border-bottom: 1px solid rgba(201,169,110,0.15);
+    transition: background 0.4s;
+  }
+  .nav-logo {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .nav-logo span { display: block; font-weight: 400; font-size: 0.6rem; letter-spacing: 0.5em; color: var(--muted); margin-top: 2px; }
+  .lang-switcher {
+    display: flex; gap: 0.35rem;
+  }
+  .lang-btn {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.58rem; letter-spacing: 0.2em;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgba(201,169,110,0.3);
+    background: transparent; color: var(--muted);
+    cursor: pointer; transition: all 0.25s;
+    text-transform: uppercase;
+  }
+  .lang-btn.active, .lang-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,169,110,0.08); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  #hero {
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+    padding: 0 2rem;
+  }
+  .hero-eyebrow {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.55em;
+    color: var(--gold); text-transform: uppercase;
+    opacity: 0; animation: fadeUp 1s 1.8s forwards;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title {
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 300; line-height: 0.92;
+    letter-spacing: -0.02em; color: var(--pearl);
+    opacity: 0; animation: fadeUp 1.2s 2s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-subtitle {
+    margin-top: 2rem;
+    font-size: clamp(0.95rem, 2vw, 1.25rem);
+    font-style: italic; font-weight: 300;
+    color: var(--muted); letter-spacing: 0.08em;
+    opacity: 0; animation: fadeUp 1s 2.3s forwards;
+  }
+  .hero-cta {
+    margin-top: 3.5rem;
+    display: inline-flex; align-items: center; gap: 1rem;
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.6rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+    border-bottom: 1px solid rgba(201,169,110,0.4);
+    padding-bottom: 0.4rem;
+    cursor: pointer;
+    opacity: 0; animation: fadeUp 1s 2.6s forwards;
+    text-decoration: none;
+  }
+  .hero-cta::after { content: '→'; transition: transform 0.3s; }
+  .hero-cta:hover::after { transform: translateX(6px); }
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 1s 3s forwards;
+  }
+  .scroll-hint-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2s 3s infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(1); transform-origin: bottom; opacity: 0; }
+  }
+  .scroll-hint-text {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.5rem; letter-spacing: 0.4em;
+    color: var(--muted); text-transform: uppercase;
+  }
+
+  /* SERVICES SECTION */
+  #services {
+    min-height: 100vh;
+    padding: 8rem 4rem 6rem;
+    background: linear-gradient(180deg, rgba(10,8,6,0) 0%, rgba(10,8,6,0.97) 8%, rgba(10,8,6,0.97) 92%, rgba(10,8,6,0) 100%);
+  }
+  .section-label {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.6rem; letter-spacing: 0.5em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::before { content: ''; flex: 0 0 40px; height: 1px; background: var(--gold); }
+  .section-title {
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    font-weight: 300; line-height: 1.02;
+    margin-bottom: 4rem;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* BENTO GRID */
+  #bento-wrapper { overflow: hidden; }
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    max-width: 1400px; margin: 0 auto;
+  }
+  @media (max-width: 900px) { .bento-grid { grid-template-columns: 1fr; } }
+
+  .bento-card {
+    position: relative;
+    padding: 3rem 2.5rem;
+    border: 1px solid rgba(201,169,110,0.12);
+    background: rgba(15,12,10,0.8);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease, border-color 0.3s;
+    cursor: default;
+  }
+  .bento-card:hover { border-color: rgba(201,169,110,0.4); }
+  .bento-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(201,169,110,0.08) 0%, transparent 65%);
+    opacity: 0; transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .bento-card:hover::before { opacity: 1; }
+  .bento-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at var(--mx, 50%) var(--my, 50%), rgba(255,128,171,0.06) 0%, transparent 55%);
+    opacity: 0; transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .bento-card:hover::after { opacity: 1; }
+
+  .bento-number {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.55rem; letter-spacing: 0.4em;
+    color: var(--gold); opacity: 0.5;
+    margin-bottom: 2rem;
+  }
+  .bento-icon {
+    font-size: 2rem; margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+  .bento-title {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 400; line-height: 1.15;
+    margin-bottom: 1rem; color: var(--pearl);
+  }
+  .bento-desc {
+    font-size: 1rem; line-height: 1.7;
+    color: var(--muted); font-weight: 300;
+  }
+  .bento-tag {
+    display: inline-block; margin-top: 2rem;
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.52rem; letter-spacing: 0.3em;
+    color: var(--gold); border: 1px solid rgba(201,169,110,0.3);
+    padding: 0.3rem 0.8rem; text-transform: uppercase;
+  }
+  .bento-card.featured {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(20,15,12,0.95), rgba(30,22,18,0.95));
+  }
+
+  /* DATA PULSES */
+  .data-pulse-container {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 2;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .data-pulse-container.visible { opacity: 1; }
+  .data-pulse {
+    position: absolute;
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.55rem; letter-spacing: 0.3em;
+    color: var(--neon-pink);
+    white-space: nowrap;
+    text-shadow: 0 0 8px var(--neon-pink), 0 0 20px rgba(255,128,171,0.4);
+    animation: diagonalPulse linear infinite;
+    opacity: 0;
+  }
+  @keyframes diagonalPulse {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { opacity: 0.8; }
+    100% { transform: translate(120vw, -120vh); opacity: 0; }
+  }
+
+  /* SPECIALISTS */
+  #specialists {
+    padding: 8rem 4rem 6rem;
+    background: rgba(10,8,6,0.97);
+  }
+  .specialists-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; max-width: 1300px; margin: 0 auto;
+  }
+  @media (max-width: 900px) { .specialists-grid { grid-template-columns: 1fr; } }
+  .specialist-card {
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(201,169,110,0.1);
+    transition: border-color 0.4s;
+    cursor: default;
+  }
+  .specialist-card:hover { border-color: rgba(201,169,110,0.35); }
+  .specialist-avatar {
+    width: 100%; aspect-ratio: 3/4;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #1a1410, #2a1f18);
+  }
+  .avatar-initials {
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 300; letter-spacing: 0.1em;
+    color: rgba(201,169,110,0.3);
+    filter: grayscale(1);
+    transition: filter 0.6s, color 0.6s;
+  }
+  .specialist-card:hover .avatar-initials {
+    filter: grayscale(0);
+    color: var(--gold);
+  }
+  .avatar-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,8,6,0.9) 0%, transparent 50%);
+  }
+  .specialist-info { padding: 1.8rem; }
+  .specialist-name {
+    font-size: 1.4rem; font-weight: 400;
+    color: var(--pearl); margin-bottom: 0.3rem;
+  }
+  .specialist-role {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.52rem; letter-spacing: 0.35em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .specialist-bio {
+    font-size: 0.95rem; line-height: 1.75;
+    color: var(--muted); font-weight: 300;
+  }
+  .specialist-certs {
+    margin-top: 1.2rem;
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+  .cert-tag {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.48rem; letter-spacing: 0.2em;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(201,169,110,0.25);
+    color: var(--muted); text-transform: uppercase;
+  }
+
+  /* LOCATION */
+  #location {
+    padding: 8rem 4rem 0;
+    background: rgba(10,8,6,0.97);
+  }
+  .location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem; max-width: 1300px; margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .location-grid { grid-template-columns: 1fr; } }
+  .location-details { display: flex; flex-direction: column; gap: 2.5rem; }
+  .location-item-label {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.55rem; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .location-item-value {
+    font-size: 1.2rem; font-weight: 300;
+    line-height: 1.6; color: var(--pearl);
+  }
+  .location-item-value em { font-style: italic; color: var(--muted); font-size: 1rem; }
+  .map-wrapper {
+    position: relative;
+    border: 1px solid rgba(201,169,110,0.15);
+    overflow: hidden;
+  }
+  .map-wrapper::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,169,110,0.05), transparent);
+    pointer-events: none; z-index: 1;
+  }
+  .map-wrapper iframe {
+    width: 100%; height: 420px;
+    border: none; filter: invert(0.92) hue-rotate(200deg) saturate(0.4) brightness(0.9);
+    display: block;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 1;
+    margin-top: 8rem;
+    padding: 4rem 4rem 3rem;
+    border-top: 1px solid rgba(201,169,110,0.12);
+    background: #050403;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 4rem; max-width: 1300px; margin: 0 auto 3rem;
+  }
+  @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } }
+  .footer-brand { }
+  .footer-logo {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.4em; color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .footer-tagline {
+    font-style: italic; font-size: 1.05rem;
+    color: var(--muted); line-height: 1.6; max-width: 280px;
+  }
+  .footer-col-title {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.55rem; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .footer-links li a {
+    font-size: 0.95rem; color: var(--muted);
+    text-decoration: none; transition: color 0.25s;
+    font-weight: 300;
+  }
+  .footer-links li a:hover { color: var(--gold); }
+  .footer-bottom {
+    max-width: 1300px; margin: 0 auto;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(201,169,110,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-copy {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.5rem; letter-spacing: 0.3em;
+    color: rgba(138,122,110,0.5); text-transform: uppercase;
+  }
+  .footer-divider {
+    width: 30px; height: 1px; background: rgba(201,169,110,0.2);
+  }
+
+  /* NEON ACCENT LINE */
+  .neon-line {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), rgba(255,128,171,0.5), transparent);
+    margin: 4rem 0;
+    opacity: 0.4;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* WIREFRAME OVERLAY TEXT */
+  #wireframe-label {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Syncopate', sans-serif;
+    font-size: clamp(0.5rem, 1.5vw, 0.7rem);
+    letter-spacing: 0.5em;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    text-shadow: 0 0 10px var(--neon-cyan);
+    text-align: center;
+  }
+
+  /* BOOKING BUTTON */
+  .btn-gold {
+    display: inline-block;
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.6rem; letter-spacing: 0.35em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: 1px solid var(--gold);
+    color: var(--gold); background: transparent;
+    cursor: pointer; transition: all 0.3s;
+    text-decoration: none;
+  }
+  .btn-gold:hover {
+    background: var(--gold); color: var(--ink);
+  }
+
+  /* SEPARATOR */
+  .sep {
+    max-width: 1300px; margin: 0 auto;
+    height: 1px; background: rgba(201,169,110,0.1);
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2rem; max-width: 1300px; margin: 5rem auto 0;
+    padding: 3rem 0;
+    border-top: 1px solid rgba(201,169,110,0.1);
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+  }
+  @media (max-width: 700px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 300; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.5rem; letter-spacing: 0.35em;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+
+  /* QUOTE SECTION */
+  #philosophy {
+    padding: 8rem 4rem;
+    text-align: center;
+    background: rgba(10,8,6,0.97);
+  }
+  .philosophy-quote {
+    font-size: clamp(1.8rem, 4vw, 3.5rem);
+    font-weight: 300; font-style: italic;
+    line-height: 1.3; color: var(--pearl);
+    max-width: 900px; margin: 0 auto;
+  }
+  .philosophy-quote em { color: var(--gold); font-style: normal; }
+  .philosophy-attr {
+    margin-top: 2rem;
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.6rem; letter-spacing: 0.4em;
+    color: var(--muted); text-transform: uppercase;
+  }
+
+  /* MOBILE NAV */
+  @media (max-width: 640px) {
+    #navbar { padding: 1rem 1.5rem; }
+    #services, #specialists, #location, #philosophy { padding-left: 1.5rem; padding-right: 1.5rem; }
+    footer { padding: 3rem 1.5rem 2rem; }
+    .bento-card.featured { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="preloader-logo">Perfect Face</div>
+  <div class="preloader-bar"></div>
+  <div class="preloader-sub">Salon de Beauté — Prague, Vinohrady</div>
+</div>
+
+<!-- DATA PULSES -->
+<div class="data-pulse-container" id="dataPulses"></div>
+
+<!-- WIREFRAME LABEL -->
+<div id="wireframe-label">SCANNING_SURFACE_MATRIX<br/>◈ VINOHRADY PROTOCOL ACTIVE ◈</div>
+
+<!-- FIXED 3D CANVAS -->
+<div id="canvas-container"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">
+    Perfect Face
+    <span>Slezská 844/23 · Vinohrady · Praha</span>
+  </div>
+  <div class="lang-switcher">
+    <button class="lang-btn active" data-lang="en">EN</button>
+    <button class="lang-btn" data-lang="cz">CZ</button>
+    <button class="lang-btn" data-lang="ru">RU</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow" data-i18n="hero_eyebrow">Advanced Cosmetology · Prague</div>
+  <h1 class="hero-title">
+    Salon<br/>
+    <em>Perfect</em><br/>
+    Face
+  </h1>
+  <p class="hero-subtitle" data-i18n="hero_sub">Where science meets the art of timeless beauty</p>
+  <a href="#services" class="hero-cta" data-i18n="hero_cta">Discover Our Rituals</a>
+  <div class="scroll-hint">
+    <div class="scroll-hint-line"></div>
+    <div class="scroll-hint-text" data-i18n="scroll_hint">Scroll</div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section style="position:relative;z-index:1;background:rgba(10,8,6,0.97);padding:0 4rem 2rem;">
+  <div class="stats-row reveal">
+    <div class="stat-item">
+      <div class="stat-num">12</div>
+      <div class="stat-label" data-i18n="stat1">Years of Excellence</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">4800<span style="font-size:0.5em">+</span></div>
+      <div class="stat-label" data-i18n="stat2">Satisfied Clients</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">34</div>
+      <div class="stat-label" data-i18n="stat3">Premium Protocols</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3</div>
+      <div class="stat-label" data-i18n="stat4">Master Specialists</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="padding:8rem 4rem 6rem;background:rgba(10,8,6,0.97);">
+  <div class="section-label reveal" data-i18n="services_label">Our Services</div>
+  <h2 class="section-title reveal" style="max-width:700px;">
+    Rituals of<br/><em>Transformation</em>
+  </h2>
+  <div id="bento-wrapper">
+    <div class="bento-grid" id="bentoGrid">
+
+      <div class="bento-card featured reveal" id="card1">
+        <div class="bento-number">01 / 03</div>
+        <div class="bento-icon">◈</div>
+        <h3 class="bento-title" data-i18n="s1_title">Sculpting Facial Massages</h3>
+        <p class="bento-desc" data-i18n="s1_desc">Our signature sculptural massage rituals redefine the facial contour through a fusion of Japanese Kobido lifting techniques, lymphatic drainage, and deep-tissue myofascial release. Each session is personally choreographed to your facial architecture — stimulating collagen production, restoring muscular elasticity, and inducing a profound relaxation response that lasts days. Results are visible from the very first appointment.</p>
+        <div class="bento-tag" data-i18n="s1_tag">Signature Ritual</div>
+      </div>
+
+      <div class="bento-card reveal" id="card2">
+        <div class="bento-number">02 / 03</div>
+        <div class="bento-icon">⬡</div>
+        <h3 class="bento-title" data-i18n="s2_title">Non-Invasive Advanced Cosmetology</h3>
+        <p class="bento-desc" data-i18n="s2_desc">Harnessing cutting-edge bio-stimulation technology — microcurrent, radiofrequency, and ultrasonic cavitation — we deliver clinical-grade skin rejuvenation with zero downtime. Precision-mapped treatment plans target hyperpigmentation, deep expression lines, and textural irregularities at the cellular level.</p>
+        <div class="bento-tag" data-i18n="s2_tag">Advanced Tech</div>
+      </div>
+
+      <div class="bento-card reveal" id="card3">
+        <div class="bento-number">03 / 03</div>
+        <div class="bento-icon">✦</div>
+        <h3 class="bento-title" data-i18n="s3_title">Bespoke Skincare Aesthetics</h3>
+        <p class="bento-desc" data-i18n="s3_desc">Every skin tells a unique story. Our bespoke aesthetic protocols begin with a comprehensive dermal analysis, selecting from our curated selection of Swiss and French cosmeceutical formulations. From enzymatic peels to oxygen infusion facials, each treatment is a one-of-a-kind composition designed exclusively for you.</p>
+        <div class="bento-tag" data-i18n="s3_tag">Bespoke</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Booking CTA -->
+  <div style="text-align:center;margin-top:5rem;" class="reveal">
+    <a href="#location" class="btn-gold" data-i18n="book_cta">Book Your Consultation</a>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section id="philosophy">
+  <div class="section-label reveal" data-i18n="philosophy_label">Our Philosophy</div>
+  <p class="philosophy-quote reveal">
+    "True beauty is not <em>added</em> — it is <em>revealed</em>. We are craftswomen of the face, working not against time, but <em>with it</em>."
+  </p>
+  <div class="philosophy-attr reveal" data-i18n="philosophy_attr">— The Perfect Face Atelier</div>
+</section>
+
+<!-- SPECIALISTS -->
+<section id="specialists">
+  <div class="section-label reveal" data-i18n="specialists_label">The Specialists</div>
+  <h2 class="section-title reveal">
+    Masters of<br/><em>Their Craft</em>
+  </h2>
+  <div class="specialists-grid">
+
+    <div class="specialist-card reveal">
+      <div class="specialist-avatar">
+        <div class="avatar-initials">AV</div>
+        <div class="avatar-overlay"></div>
+      </div>
+      <div class="specialist-info">
+        <div class="specialist-name" data-i18n="sp1_name">Anna Veselá</div>
+        <div class="specialist-role" data-i18n="sp1_role">Master Aesthetician & Founder</div>
+        <p class="specialist-bio" data-i18n="sp1_bio">With over 14 years of practice across Prague, Paris, and Vienna, Anna is the visionary behind Perfect Face. She trained under renowned French cosmetologist Dr. Édith Moreau and holds master-level certification in Kobido, Radiofrequency, and Dermaplaning. Her philosophy centres on the union of European elegance and Eastern precision.</p>
+        <div class="specialist-certs">
+          <span class="cert-tag">Kobido Master</span>
+          <span class="cert-tag">CIDESCO</span>
+          <span class="cert-tag">RF Specialist</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="specialist-card reveal">
+      <div class="specialist-avatar">
+        <div class="avatar-initials">MK</div>
+        <div class="avatar-overlay"></div>
+      </div>
+      <div class="specialist-info">
+        <div class="specialist-name" data-i18n="sp2_name">Marta Králová</div>
+        <div class="specialist-role" data-i18n="sp2_role">Senior Cosmetologist</div>
+        <p class="specialist-bio" data-i18n="sp2_bio">Marta is celebrated for her extraordinary sensitivity to skin analysis and her mastery of peeling protocols. A graduate of the Prague Institute of Aesthetic Medicine, she has completed advanced training in Switzerland with Valmont and La Prairie, bringing pharmaceutical-grade skincare knowledge to every facial treatment.</p>
+        <div class="specialist-certs">
+          <span class="cert-tag">Valmont Certified</span>
+          <span class="cert-tag">Peel Expert</span>
+          <span class="cert-tag">La Prairie</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="specialist-card reveal">
+      <div class="specialist-avatar">
+        <div class="avatar-initials">EF</div>
+        <div class="avatar-overlay"></div>
+      </div>
+      <div class="specialist-info">
+        <div class="specialist-name" data-i18n="sp3_name">Elena Filipova</div>
+        <div class="specialist-role" data-i18n="sp3_role">Biophotonics & Tech Specialist</div>
+        <p class="specialist-bio" data-i18n="sp3_bio">Elena leads our advanced technology treatments, specialising in LED photobiomodulation, microcurrent sculpting, and ultrasonic skin resurfacing. Her background spans medical aesthetics at a Prague dermatology clinic before joining Perfect Face. She holds a BSc in Biomedical Engineering and continuously updates her certification portfolio at European congresses.</p>
+        <div class="specialist-certs">
+          <span class="cert-tag">LED Expert</span>
+          <span class="cert-tag">Microcurrent</span>
+          <span class="cert-tag">BSc Biomedical</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="section-label reveal" data-i18n="location_label">Find Us</div>
+  <h2 class="section-title reveal">
+    Vinohrady,<br/><em>Praha</em>
+  </h2>
+  <div class="location-grid">
+    <div class="location-details reveal">
+      <div>
+        <div class="location-item-label" data-i18n="loc_address">Address</div>
+        <div class="location-item-value">
+          Slezská 844/23<br/>
+          Vinohrady, Praha 2<br/>
+          <em>120 00, Czech Republic</em>
+        </div>
+      </div>
+      <div>
+        <div class="location-item-label" data-i18n="loc_hours">Opening Hours</div>
+        <div class="location-item-value">
+          Mon — Fri&ensp;9:00 – 20:00<br/>
+          Saturday&ensp;9:00 – 17:00<br/>
+          <em>Sunday — by appointment</em>
+        </div>
+      </div>
+      <div>
+        <div class="location-item-label" data-i18n="loc_contact">Contact</div>
+        <div class="location-item-value">
+          +420 777 123 456<br/>
+          info@perfectface.cz<br/>
+          <em>Instagram: @perfectface.cz</em>
+        </div>
+      </div>
+      <div>
+        <div class="location-item-label" data-i18n="loc_transit">Public Transport</div>
+        <div class="location-item-value">
+          Metro A — Náměstí Míru<br/>
+          Tram 4, 22, 23 — Mánesova<br/>
+          <em>5 min walk from the metro</em>
+        </div>
+      </div>
+      <a href="tel:+420777123456" class="btn-gold" data-i18n="loc_book">Book by Phone</a>
+    </div>
+    <div class="map-wrapper reveal">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.323!2d14.4437!3d50.0751!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94b6b547b735%3A0x4b5ef6e5b7a0e7f0!2zU2xlenNrw6EgODQ0LzIzLCAxMjAgMDAgUHJhaGEgMi1WaW5vaHJhZHk!5e0!3m2!1sen!2scz!4v1699000000000!5m2!1sen!2scz"
+        allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        title="Salon Perfect Face location map">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">Perfect Face</div>
+      <p class="footer-tagline" data-i18n="footer_tagline">"Where every face is a masterpiece, and every treatment a dialogue between science and soul."</p>
+    </div>
+    <div>
+      <div class="footer-col-title" data-i18n="footer_services">Services</div>
+      <ul class="footer-links">
+        <li><a href="#services" data-i18n="fs1">Sculpting Massage</a></li>
+        <li><a href="#services" data-i18n="fs2">Advanced Cosmetology</a></li>
+        <li><a href="#services" data-i18n="fs3">Bespoke Aesthetics</a></li>
+        <li><a href="#services" data-i18n="fs4">Gift Vouchers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title" data-i18n="footer_info">Information</div>
+      <ul class="footer-links">
+        <li><a href="#specialists" data-i18n="fi1">Our Team</a></li>
+        <li><a href="#location" data-i18n="fi2">Location & Hours</a></li>
+        <li><a href="#location" data-i18n="fi3">Book Appointment</a></li>
+        <li><a href="#" data-i18n="fi4">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy" data-i18n="footer_copy">© 2024 Salon Perfect Face s.r.o. All rights reserved.</div>
+    <div class="footer-divider"></div>
+    <div class="footer-copy">Praha · Vinohrady · CZ</div>
+  </div>
+</footer>
+
+<script>
+// ============================================================
+// TRANSLATIONS DICTIONARY
+// ============================================================
+const TRANSLATIONS = {
+  en: {
+    hero_eyebrow: "Advanced Cosmetology · Prague",
+    hero_sub: "Where science meets the art of timeless beauty",
+    hero_cta: "Discover Our Rituals",
+    scroll_hint: "Scroll",
+    services_label: "Our Services",
+    stat1: "Years of Excellence", stat2: "Satisfied Clients",
+    stat3: "Premium Protocols", stat4: "Master Specialists",
+    s1_title: "Sculpting Facial Massages",
+    s1_desc: "Our signature sculptural massage rituals redefine the facial contour through a fusion of Japanese Kobido lifting techniques, lymphatic drainage, and deep-tissue myofascial release. Each session is personally choreographed to your facial architecture — stimulating collagen production, restoring muscular elasticity, and inducing a profound relaxation response that lasts days. Results are visible from the very first appointment.",
+    s1_tag: "Signature Ritual",
+    s2_title: "Non-Invasive Advanced Cosmetology",
+    s2_desc: "Harnessing cutting-edge bio-stimulation technology — microcurrent, radiofrequency, and ultrasonic cavitation — we deliver clinical-grade skin rejuvenation with zero downtime. Precision-mapped treatment plans target hyperpigmentation, deep expression lines, and textural irregularities at the cellular level.",
+    s2_tag: "Advanced Tech",
+    s3_title: "Bespoke Skincare Aesthetics",
+    s3_desc: "Every skin tells a unique story. Our bespoke aesthetic protocols begin with a comprehensive dermal analysis, selecting from our curated selection of Swiss and French cosmeceutical formulations. From enzymatic peels to oxygen infusion facials, each treatment is a one-of-a-kind composition designed exclusively for you.",
+    s3_tag: "Bespoke",
+    book_cta: "Book Your Consultation",
+    philosophy_label: "Our Philosophy",
+    philosophy_attr: "— The Perfect Face Atelier",
+    specialists_label: "The Specialists",
+    sp1_name: "Anna Veselá", sp1_role: "Master Aesthetician & Founder",
+    sp1_bio: "With over 14 years of practice across Prague, Paris, and Vienna, Anna is the visionary behind Perfect Face. She trained under renowned French cosmetologist Dr. Édith Moreau and holds master-level certification in Kobido, Radiofrequency, and Dermaplaning. Her philosophy centres on the union of European elegance and Eastern precision.",
+    sp2_name: "Marta Králová", sp2_role: "Senior Cosmetologist",
+    sp2_bio: "Marta is celebrated for her extraordinary sensitivity to skin analysis and her mastery of peeling protocols. A graduate of the Prague Institute of Aesthetic Medicine, she has completed advanced training in Switzerland with Valmont and La Prairie, bringing pharmaceutical-grade skincare knowledge to every facial treatment.",
+    sp3_name: "Elena Filipova", sp3_role: "Biophotonics & Tech Specialist",
+    sp3_bio: "Elena leads our advanced technology treatments, specialising in LED photobiomodulation, microcurrent sculpting, and ultrasonic skin resurfacing. Her background spans medical aesthetics at a Prague dermatology clinic before joining Perfect Face. She holds a BSc in Biomedical Engineering and continuously updates her certification portfolio at European congresses.",
+    location_label: "Find Us",
+    loc_address: "Address", loc_hours: "Opening Hours",
+    loc_contact: "Contact", loc_transit: "Public Transport",
+    loc_book: "Book by Phone",
+    footer_tagline: '"Where every face is a masterpiece, and every treatment a dialogue between science and soul."',
+    footer_services: "Services", footer_info: "Information",
+    fs1: "Sculpting Massage", fs2: "Advanced Cosmetology",
+    fs3: "Bespoke Aesthetics", fs4: "Gift Vouchers",
+    fi1: "Our Team", fi2: "Location & Hours",
+    fi3: "Book Appointment", fi4: "Privacy Policy",
+    footer_copy: "© 2024 Salon Perfect Face s.r.o. All rights reserved."
+  },
+  cz: {
+    hero_eyebrow: "Pokročilá kosmetologie · Praha",
+    hero_sub: "Kde věda potkává umění nadčasové krásy",
+    hero_cta: "Objevte naše rituály",
+    scroll_hint: "Rolovat",
+    services_label: "Naše služby",
+    stat1: "Let zkušeností", stat2: "Spokojených klientek",
+    stat3: "Prémiových protokolů", stat4: "Mistrovských specialistek",
+    s1_title: "Sochařské masáže obličeje",
+    s1_desc: "Naše signaturní masážní rituály redefinují konturou obličeje prostřednictvím fúze japonských liftingových technik Kobido, lymfatické drenáže a hluboké myofasciální uvolnění. Každé sezení je osobně choreografováno pro vaší jedinečnou strukturu obličeje — stimuluje produkci kolagenu, obnovuje elasticitu svalů a navozuje hluboký relaxační stav.",
+    s1_tag: "Signaturní rituál",
+    s2_title: "Neinvazivní pokročilá kosmetologie",
+    s2_desc: "Využíváme nejmodernější biostimulační technologie — mikroproudy, radiofrekvenci a ultrazvukovou kavitaci — k dosažení klinické kvality omlazení pleti bez jakékoliv rekonvalescence. Přesně mapované léčebné protokoly cílí na hyperpigmentaci, hluboké výrazové vrásky a texturu pokožky na buněčné úrovni.",
+    s2_tag: "Pokročilé technologie",
+    s3_title: "Individuální estetická kosmetika",
+    s3_desc: "Každá pleť vypráví jedinečný příběh. Naše individuální estetické protokoly začínají komplexní dermální analýzou a výběrem z naší kurátorské kolekce švýcarských a francouzských kosmetických formulací. Od enzymových peelingů po kyslíkové infuzní ošetření — každý proces je jedinečnou kompozicí navržená výhradně pro vás.",
+    s3_tag: "Na míru",
+    book_cta: "Rezervovat konzultaci",
+    philosophy_label: "Naše filosofie",
+    philosophy_attr: "— Ateliér Perfect Face",
+    specialists_label: "Specialistky",
+    sp1_name: "Anna Veselá", sp1_role: "Mistrovská estetičanka & Zakladatelka",
+    sp1_bio: "S více než 14 lety praxe v Praze, Paříži a Vídni je Anna vizionářkou za Perfect Face. Vzdělávala se u renomovaného francouzského kosmetologa Dr. Édith Moreau a drží mistrovskou certifikaci v Kobido, Radiofrekvenci a Dermaplaningu.",
+    sp2_name: "Marta Králová", sp2_role: "Vedoucí kosmetička",
+    sp2_bio: "Marta je oslavována pro svou mimořádnou citlivost v analýze pleti a mistrovství peelingových protokolů. Absolventka Pražského institutu estetické medicíny absolvovala pokročilá školení ve Švýcarsku s Valmont a La Prairie.",
+    sp3_name: "Elena Filipova", sp3_role: "Biofotonika & Technologická specialistka",
+    sp3_bio: "Elena vede naše pokročilá technologická ošetření, specializuje se na LED fotobiomodulaci, mikroproudové tvarování a ultrazvukový resurfacing pokožky. Před nástupem do Perfect Face pracovala v pražské dermatologické klinice.",
+    location_label: "Kde nás najdete",
+    loc_address: "Adresa", loc_hours: "Otevírací doba",
+    loc_contact: "Kontakt", loc_transit: "MHD",
+    loc_book: "Rezervovat telefonicky",
+    footer_tagline: '"Kde každý obličej je mistrovským dílem a každé ošetření dialogem mezi vědou a duší."',
+    footer_services: "Služby", footer_info: "Informace",
+    fs1: "Sochařská masáž", fs2: "Pokročilá kosmetologie",
+    fs3: "Individuální estetika", fs4: "Dárkové poukazy",
+    fi1: "Náš tým", fi2: "Umístění & otevírací doba",
+    fi3: "Rezervace", fi4: "Ochrana soukromí",
+    footer_copy: "© 2024 Salon Perfect Face s.r.o. Všechna práva vyhrazena."
+  },
+  ru: {
+    hero_eyebrow: "Профессиональная косметология · Прага",
+    hero_sub: "Где наука встречает искусство вечной красоты",
+    hero_cta: "Открыть наши ритуалы",
+    scroll_hint: "Прокрутите",
+    services_label: "Наши услуги",
+    stat1: "Лет мастерства", stat2: "Довольных клиентов",
+    stat3: "Премиум-протоколов", stat4: "Мастеров-специалистов",
+    s1_title: "Скульптурный массаж лица",
+    s1_desc: "Наши уникальные массажные ритуалы переосмысляют контур лица с помощью японских техник лифтинга Кобидо, лимфодренажа и глубокого миофасциального расслабления. Каждый сеанс лично хореографирован под вашу архитектуру лица — стимулирует выработку коллагена, восстанавливает эластичность мышц и вызывает глубокое расслабление.",
+    s1_tag: "Фирменный ритуал",
+    s2_title: "Неинвазивная косметология",
+    s2_desc: "Используя передовые биостимулирующие технологии — микротоки, радиочастоту и ультразвуковую кавитацию — мы обеспечиваем клинически эффективное омоложение кожи без периода восстановления. Прецизионные планы лечения воздействуют на гиперпигментацию, глубокие мимические морщины и текстурные нарушения на клеточном уровне.",
+    s2_tag: "Передовые технологии",
+    s3_title: "Индивидуальная эстетика",
+    s3_desc: "Каждая кожа рассказывает уникальную историю. Наши индивидуальные эстетические протоколы начинаются с комплексного дермального анализа и выбора из нашей курируемой коллекции швейцарских и французских космецевтических формул. От энзимных пилингов до кислородных инфузионных процедур.",
+    s3_tag: "На заказ",
+    book_cta: "Записаться на консультацию",
+    philosophy_label: "Наша философия",
+    philosophy_attr: "— Ателье Perfect Face",
+    specialists_label: "Специалисты",
+    sp1_name: "Анна Веселá", sp1_role: "Мастер-эстетист и Основатель",
+    sp1_bio: "С более чем 14-летним опытом работы в Праге, Париже и Вене, Анна является визионером Perfect Face. Она обучалась у известного французского косметолога доктора Эдит Моро и имеет мастер-сертификацию по Кобидо, радиочастоте и дермапланингу.",
+    sp2_name: "Марта Кралова", sp2_role: "Старший косметолог",
+    sp2_bio: "Марта известна своей необычайной чувствительностью к анализу кожи и мастерством пилинговых протоколов. Выпускница Пражского института эстетической медицины, она прошла курсы повышения квалификации в Швейцарии с Valmont и La Prairie.",
+    sp3_name: "Елена Филипова", sp3_role: "Специалист по биофотонике и технологиям",
+    sp3_bio: "Елена руководит нашими процедурами с применением передовых технологий, специализируясь на LED-фотобиомодуляции, микротоковой скульптуре и ультразвуковой шлифовке кожи. До прихода в Perfect Face работала в пражской дерматологической клинике.",
+    location_label: "Как нас найти",
+    loc_address: "Адрес", loc_hours: "Часы работы",
+    loc_contact: "Контакты", loc_transit: "Общественный транспорт",
+    loc_book: "Позвонить и записаться",
+    footer_tagline: '"Где каждое лицо — это шедевр, а каждая процедура — диалог между наукой и душой."',
+    footer_services: "Услуги", footer_info: "Информация",
+    fs1: "Скульптурный массаж", fs2: "Косметология",
+    fs3: "Индивидуальная эстетика", fs4: "Подарочные сертификаты",
+    fi1: "Наша команда", fi2: "Адрес и часы работы",
+    fi3: "Запись на приём", fi4: "Политика конфиденциальности",
+    footer_copy: "© 2024 Salon Perfect Face s.r.o. Все права защищены."
+  }
+};
+
+let currentLang = 'en';
+function applyLanguage(lang) {
+  currentLang = lang;
+  const dict = TRANSLATIONS[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+}
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+});
+
+// ============================================================
+// THREE.JS ENGINE
+// ============================================================
+const container = document.getElementById('canvas-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = false;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 4.6);
+
+// Lights
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+scene.add(ambientLight);
+const dirLight1 = new THREE.DirectionalLight(0xffffff, 5.5);
+dirLight1.position.set(6, 6, 6);
+scene.add(dirLight1);
+const dirLight2 = new THREE.DirectionalLight(0xffb6c1, 4.0);
+dirLight2.position.set(-6, -2, -4);
+scene.add(dirLight2);
+
+// Knot mesh
+const geometry = new THREE.TorusKnotGeometry(1.2, 0.32, 180, 24, 2, 3);
+const material = new THREE.MeshStandardMaterial({
+  color: 0xfff5ee,
+  metalness: 0.9,
+  roughness: 0.03,
+});
+const knotMesh = new THREE.Mesh(geometry, material);
+knotMesh.position.set(0, 0, 0);
+scene.add(knotMesh);
+
+// ============================================================
+// PARTICLES
+// ============================================================
+const PARTICLE_COUNT = 2500;
+const particlePositions = new Float32Array(PARTICLE_COUNT * 3);
+const particleVelocities = [];
+const particleOriginalPositions = new Float32Array(PARTICLE_COUNT * 3);
+
+// Initial: scattered dust cloud
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  const r = 2.5 + Math.random() * 4.5;
+  const x = r * Math.sin(phi) * Math.cos(theta);
+  const y = r * Math.sin(phi) * Math.sin(theta);
+  const z = (Math.random() - 0.5) * 6;
+  particlePositions[i * 3] = x;
+  particlePositions[i * 3 + 1] = y;
+  particlePositions[i * 3 + 2] = z;
+  particleOriginalPositions[i * 3] = x;
+  particleOriginalPositions[i * 3 + 1] = y;
+  particleOriginalPositions[i * 3 + 2] = z;
+  particleVelocities.push({ vx: 0, vy: 0, vz: (Math.random() - 0.5) * 0.01, phase: Math.random() * Math.PI * 2 });
+}
+
+const particleGeo = new THREE.BufferGeometry();
+particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+const particleMat = new THREE.PointsMaterial({
+  color: 0xfff0e0,
+  size: 0.022,
+  transparent: true,
+  opacity: 0.55,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+});
+const particleSystem = new THREE.Points(particleGeo, particleMat);
+scene.add(particleSystem);
+
+// ============================================================
+// STATE
+// ============================================================
+let mouseX = 0, mouseY = 0;
+let targetRotX = 0, targetRotY = 0;
+let currentRotX = 0, currentRotY = 0;
+let wireframeMode = false;
+let diagonalMode = false;
+let scrollProgress = 0;
+let cameraZ = 4.6;
+let clock = new THREE.Clock();
+
+// Diagonal target positions
+const diagTargetPositions = new Float32Array(PARTICLE_COUNT * 3);
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  const trackIndex = i % 18;
+  const t = i / PARTICLE_COUNT;
+  const spacing = 0.55;
+  const trackOffset = (trackIndex - 9) * spacing;
+  diagTargetPositions[i * 3] = trackOffset - 8;
+  diagTargetPositions[i * 3 + 1] = trackOffset - 8;
+  diagTargetPositions[i * 3 + 2] = (Math.random() - 0.5) * 1.5;
+}
+
+// Particle phase speeds
+const diagSpeeds = new Float32Array(PARTICLE_COUNT);
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  diagSpeeds[i] = 0.012 + Math.random() * 0.025;
+}
+
+// Particle diagonal offsets (cycled positions)
+const diagOffsets = new Float32Array(PARTICLE_COUNT);
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  diagOffsets[i] = Math.random() * 22;
+}
+
+// LERP blend factor
+let particleBlend = 0;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================
+// GSAP SCROLL TRIGGER SETUP
+// ============================================================
+gsap.registerPlugin(ScrollTrigger);
+
+// Camera dive on scroll start
+ScrollTrigger.create({
+  trigger: '#hero',
+  start: 'top top',
+  end: 'bottom top',
+  scrub: 1.5,
+  onUpdate: (self) => {
+    cameraZ = THREE.MathUtils.lerp(4.6, 1.8, self.progress);
+    scrollProgress = self.progress;
+  }
+});
+
+// Wireframe mode when entering services
+const wireframeLabel = document.getElementById('wireframe-label');
+ScrollTrigger.create({
+  trigger: '#services',
+  start: 'top 80%',
+  end: 'bottom 20%',
+  onEnter: () => {
+    setWireframe(true);
+    document.getElementById('dataPulses').classList.add('visible');
+    gsap.to(wireframeLabel, { opacity: 1, duration: 0.6, delay: 0.3 });
+  },
+  onLeave: () => {
+    setWireframe(false);
+    document.getElementById('dataPulses').classList.remove('visible');
+    gsap.to(wireframeLabel, { opacity: 0, duration: 0.4 });
+  },
+  onEnterBack: () => {
+    setWireframe(true);
+    document.getElementById('dataPulses').classList.add('visible');
+    gsap.to(wireframeLabel, { opacity: 1, duration: 0.6 });
+  },
+  onLeaveBack: () => {
+    setWireframe(false);
+    document.getElementById('dataPulses').classList.remove('visible');
+    gsap.to(wireframeLabel, { opacity: 0, duration: 0.4 });
+  }
+});
+
+// Bento diagonal scroll push
+ScrollTrigger.create({
+  trigger: '#bento-wrapper',
+  start: 'top 50%',
+  end: '+=2500',
+  pin: true,
+  scrub: 1.5,
+  onUpdate: (self) => {
+    const prog = self.progress;
+    const xMove = prog * 30;
+    const yMove = -prog * 20;
+    gsap.set('#bentoGrid', { x: xMove + 'vw', y: yMove + 'vh', ease: 'none' });
+    particleBlend = prog;
+  }
+});
+
+// Re-assembly on specialists
+ScrollTrigger.create({
+  trigger: '#specialists',
+  start: 'top 80%',
+  onEnter: () => {
+    particleBlend = 0;
+    gsap.set('#bentoGrid', { x: 0, y: 0 });
+  }
+});
+
+function setWireframe(on) {
+  wireframeMode = on;
+  diagonalMode = on;
+  material.wireframe = on;
+  if (on) {
+    material.color.setHex(0x80deea);
+    particleMat.color.setHex(0xff80ab);
+    particleMat.size = 0.028;
+    particleMat.opacity = 0.75;
+  } else {
+    material.color.setHex(0xfff5ee);
+    particleMat.color.setHex(0xfff0e0);
+    particleMat.size = 0.022;
+    particleMat.opacity = 0.55;
+  }
+}
+
+// ============================================================
+// DATA PULSES (DOM)
+// ============================================================
+const pulseTexts = ['PERFECT_FACIAL', 'SCULPT_MASSAGE', 'PERFECT_FACE', 'KOBIDO_LIFT', 'COLLAGEN_BOOST', 'VINOHRADY_PROTOCOL', 'SKIN_MATRIX', '◈_PERFECT_◈'];
+const pulsesContainer = document.getElementById('dataPulses');
+const activePulses = [];
+
+function createDataPulse() {
+  const el = document.createElement('div');
+  el.className = 'data-pulse';
+  const trackIdx = Math.floor(Math.random() * 12);
+  const startX = Math.random() * 40 - 20;
+  const startY = 60 + Math.random() * 40;
+  const duration = 3.5 + Math.random() * 3;
+  const delay = Math.random() * 1.5;
+  el.textContent = pulseTexts[Math.floor(Math.random() * pulseTexts.length)];
+  el.style.left = startX + 'vw';
+  el.style.top = startY + 'vh';
+  el.style.animationDuration = duration + 's';
+  el.style.animationDelay = delay + 's';
+  el.style.color = Math.random() > 0.5 ? 'var(--neon-pink)' : 'var(--neon-cyan)';
+  el.style.textShadow = el.style.color === 'var(--neon-pink)'
+    ? '0 0 8px #ff80ab, 0 0 20px rgba(255,128,171,0.4)'
+    : '0 0 8px #80deea, 0 0 20px rgba(128,222,234,0.4)';
+  pulsesContainer.appendChild(el);
+  setTimeout(() => { el.remove(); }, (duration + delay + 0.5) * 1000);
+}
+
+setInterval(() => {
+  if (pulsesContainer.classList.contains('visible')) {
+    createDataPulse();
+  }
+}, 380);
+
+// ============================================================
+// BENTO CARD 3D TILT
+// ============================================================
+document.querySelectorAll('.bento-card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = (e.clientX - cx) / (rect.width / 2);
+    const dy = (e.clientY - cy) / (rect.height / 2);
+    const rotX = -dy * 8;
+    const rotY = dx * 8;
+    card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(6px)`;
+    const pct_x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+    const pct_y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+    card.style.setProperty('--mx', pct_x + '%');
+    card.style.setProperty('--my', pct_y + '%');
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+  });
+});
+
+// ============================================================
+// SCROLL REVEAL
+// ============================================================
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ============================================================
+// ANIMATION LOOP
+// ============================================================
+function animate() {
+  requestAnimationFrame(animate);
+  const elapsed = clock.getElapsedTime();
+  const delta = clock.getDelta();
+
+  // Mouse lerp for knot rotation
+  if (!wireframeMode) {
+    targetRotY = mouseX * 0.55;
+    targetRotX = mouseY * 0.35;
+  } else {
+    targetRotY += 0.004;
+    targetRotX += 0.002;
+  }
+  currentRotX = THREE.MathUtils.lerp(currentRotX, targetRotX, 0.045);
+  currentRotY = THREE.MathUtils.lerp(currentRotY, targetRotY, 0.045);
+  knotMesh.rotation.x = currentRotX;
+  knotMesh.rotation.y = currentRotY + elapsed * 0.12;
+
+  // Camera Z dive
+  camera.position.z = THREE.MathUtils.lerp(camera.position.z, cameraZ, 0.04);
+
+  // Knot shimmer pulse
+  if (!wireframeMode) {
+    const pulse = 0.9 + Math.sin(elapsed * 1.8) * 0.05;
+    knotMesh.scale.setScalar(pulse);
+  }
+
+  // Particles
+  const pos = particleGeo.attributes.position.array;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const i3 = i * 3;
+    if (diagonalMode) {
+      // Diagonal rail mode: particles shoot up-right
+      diagOffsets[i] += diagSpeeds[i];
+      const t = diagOffsets[i];
+      const trackIdx = i % 18;
+      const trackSpacing = 0.55;
+      const base = (trackIdx - 9) * trackSpacing;
+      const x = base + t;
+      const y = base + t;
+      const wrapRange = 22;
+      pos[i3] = ((x + wrapRange / 2) % wrapRange) - wrapRange / 2;
+      pos[i3 + 1] = ((y + wrapRange / 2) % wrapRange) - wrapRange / 2;
+      pos[i3 + 2] = THREE.MathUtils.lerp(pos[i3 + 2], particleOriginalPositions[i3 + 2] * 0.3, 0.02);
+    } else {
+      // Ambient dust: slow drift
+      particleVelocities[i].phase += 0.008;
+      const ox = particleOriginalPositions[i3];
+      const oy = particleOriginalPositions[i3 + 1];
+      const oz = particleOriginalPositions[i3 + 2];
+      pos[i3] = THREE.MathUtils.lerp(pos[i3], ox + Math.sin(elapsed * 0.3 + particleVelocities[i].phase) * 0.12, 0.03);
+      pos[i3 + 1] = THREE.MathUtils.lerp(pos[i3 + 1], oy + Math.cos(elapsed * 0.25 + particleVelocities[i].phase) * 0.1, 0.03);
+      pos[i3 + 2] = THREE.MathUtils.lerp(pos[i3 + 2], oz, 0.02);
+    }
+  }
+  particleGeo.attributes.position.needsUpdate = true;
+  particleSystem.rotation.z = elapsed * 0.015;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// ============================================================
+// PRELOADER
+// ============================================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+  }, 2800);
+});
+</script>
+</body>
+</html>
